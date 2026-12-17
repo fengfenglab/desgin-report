@@ -1,5 +1,9 @@
 out/
-shots/
+shots/*
+!shots/.gitkeep
+!shots/themes-compare-v2.png
+!shots/mobile-showcase.png
+!shots/desktop-showcase.png
 venv/
 __pycache__/
 *.pyc

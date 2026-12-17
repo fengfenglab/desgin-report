@@ -12,15 +12,9 @@ from PIL import Image, ImageOps
 Image.MAX_IMAGE_PIXELS = None
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TPL = os.path.join(ROOT, 'templates')
-G = '/usr/share/fonts/truetype/sand-box/google/'
-# 全部为 OFL 开源可商用字体；(路径, ttc 序号, 是否可变字重)
-FONT_FILES = {
-    'noto-serif-sc': ('/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc', 2),   # 思源宋体 / Noto Serif SC
-    'cormorant': (G + 'Cormorant Garamond/CormorantGaramond-VariableFont_wght.ttf', None),
-    'cormorant-i': (G + 'Cormorant Garamond/CormorantGaramond-Italic-VariableFont_wght.ttf', None),
-    'marcellus': (G + 'Marcellus/Marcellus-Regular.ttf', None),
-    'jost': (G + 'Jost/Jost-VariableFont_wght.ttf', None),
-}
+import sys as _sys
+_sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _compat import resolve_font, load_pil_font
 THEMES = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'templates', 'themes', 'themes.json'), encoding='utf-8'))
 THEMES.pop('_说明', None)
 TH = {'id': 'wabi'}
@@ -325,7 +319,7 @@ def make_qr(cfg, work, out):
         d.rectangle([X - M, Y - M, X + 8 * M - 1, Y + 8 * M - 1], fill='white')
         d.rectangle([X, Y, X + 7 * M - 1, Y + 7 * M - 1], fill='#3a342e'); d.rectangle([X + M, Y + M, X + 6 * M - 1, Y + 6 * M - 1], fill='white')
         d.rectangle([X + 2 * M, Y + 2 * M, X + 5 * M - 1, Y + 5 * M - 1], fill='#3a342e')
-    W = im.size[0]; f = ImageFont.truetype('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc', 46, index=2)
+    W = im.size[0]; f = load_pil_font(46)
     d.rectangle([W / 2 - 70, W / 2 - 40, W / 2 + 70, W / 2 + 40], fill='white', outline='#b4472e', width=3)
     d.text((W / 2, W / 2), '占位', font=f, fill='#b4472e', anchor='mm')
     im.save(os.path.join(out, 'assets', 'qr-placeholder.png'), optimize=True)
@@ -657,10 +651,8 @@ def _render_page(p, i, n, I, cfg, first):
 
 
 def font_source(spec):
-    """字体来源：FONT_FILES 里的代号，或字体文件路径（.ttc 可写 路径#序号）。"""
-    if spec in FONT_FILES: return FONT_FILES[spec]
-    path, _, num = spec.partition('#')
-    return path, (int(num) if num else (0 if path.lower().endswith('.ttc') else None))
+    """字体来源：跨平台解析内置代号，或字体文件路径（.ttc 可写 路径#序号）。"""
+    return resolve_font(spec)
 
 
 def subset_fonts(texts, out, theme, override=None):
@@ -676,6 +668,9 @@ def subset_fonts(texts, out, theme, override=None):
     for f in THEMES[theme]['fonts']:
         spec = override.get(f['family'] + ' Italic' if f.get('italic') else f['family'], '')
         path, num = font_source(spec or f['file'])
+        if not path:
+            print(f'  [字体提示] 未找到字体 {spec or f["file"]}，将由浏览器自动回退系统字体')
+            continue
         fn = 'xf-' + re.sub(r'[^a-z0-9]+', '-', os.path.splitext(os.path.basename(spec))[0].lower()) + ('-i' if f.get('italic') else '') + '.woff2' if spec else f'xf-{f["file"]}.woff2'
         ft = TTFont(path, fontNumber=num) if num is not None else TTFont(path)
         sub = subset.Subsetter(opts); sub.populate(text=cjk if f.get('cjk') else latin); sub.subset(ft)

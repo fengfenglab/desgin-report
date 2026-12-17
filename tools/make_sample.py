@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """生成「正式汇报模板」示例项目 work/formal-template：4 层别墅，全部是程序画的示例平面/示意图/插画，标注「示例数据」。
 用法：python3 tools/make_sample.py  然后  python3 tools/build.py --project formal-template --lite"""
-import json, math, os, random
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+import json, math, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _compat import load_pil_font
+from PIL import Image, ImageDraw, ImageFilter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W = os.path.join(ROOT, 'work', 'formal-template'); M = os.path.join(W, 'media'); os.makedirs(M, exist_ok=True)
-FONT = '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
-def font(sz): return ImageFont.truetype(FONT, sz, index=2)
+def font(sz): return load_pil_font(sz)
 PW, PH = 1600, 1024
 INK, WALL, FILL = (70, 64, 58), (58, 54, 50), (247, 245, 241)
 

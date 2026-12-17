@@ -43,36 +43,42 @@ desgin-report/
 ```
 
 
-## 智能体 / Skill 安装
+## 智能体 / Skill 安装（支持 Windows / macOS / Linux）
 
-本仓库根目录有 [`SKILL.md`](./SKILL.md)（skill 名：`design-report-web`），给 Cursor、WorkBuddy 等能读 skill 并跑本地脚本的智能体用。
+本仓库根目录有 [`SKILL.md`](./SKILL.md)（skill 名：`design-report-web`，中文可简称 **`汇报网页`**），内置跨平台兼容层（`tools/_compat.py`），自动适配 Windows / macOS / Linux 字体与本机 Chrome/Edge。
 
-1. `git clone https://github.com/fengfenglab/desgin-report.git`
-2. 按平台把 `SKILL.md` 装进技能目录（Cursor：`.cursor/skills/design-report-web/SKILL.md`；WorkBuddy：用「添加技能」导入本文件或本仓）
-3. 复制 `brands/default` → `brands/<你的品牌>`，填写联系方式
-4. 对智能体说：「把这份 PPT/PDF 做成汇报网页」
+- **Antigravity / Codex（零代码一句话安装，推荐）**：
+  新建对话，直接复制发送：
+  ```text
+  帮我把 https://github.com/fengfenglab/desgin-report 安装到我的本地全局 skills 目录，技能名叫 汇报网页
+  ```
+- **Cursor / WorkBuddy**：
+  1. `git clone https://github.com/fengfenglab/desgin-report.git`
+  2. Cursor 把 `SKILL.md` 复制到 `.cursor/skills/design-report-web/SKILL.md`；WorkBuddy 用「添加技能」导入本仓
+- **WPS / PowerPoint 设计师建议**：直接把方案在 WPS / PowerPoint 里 **「导出为 PDF / 另存为 PDF」** 再交给 AI，无需安装 LibreOffice。
+- **小白完整保姆级图文教程**：见 [`docs/学员交付教程.md`](./docs/学员交付教程.md)
+- **在线永久示例预览（脱敏示例工程）**：`https://fengfenglab.github.io/desgin-report/`
 
-**ChatGPT / 纯网页 GPT** 不能直接执行本仓库脚本：可把 `SKILL.md` + 本节贴进自定义 GPT 当操作说明，在用户本机终端按「使用步骤」运行；要浏览器里一键生成需另做托管服务。
+**ChatGPT / 纯网页 GPT** 不能直接执行本仓库脚本：可把 `SKILL.md` + 本节贴进自定义 GPT 当操作说明，在用户本机终端按「使用步骤」运行。
 
 ## 使用步骤
-一键运行：`./run.sh 方案.pptx 项目代号 [已导出的.pdf]`（依次执行下面第 1–3 步）。
-
-需要 python3 和这几个库：python-pptx、Pillow、pymupdf、fonttools、brotli。PPTX 输入还需要 LibreOffice。
+需要 Python 3.9+ 和依赖库：`pip install pillow pymupdf fonttools brotli python-pptx playwright`。
+**Windows / Mac 设计师推荐优先用 WPS / PowerPoint 导出 PDF 输入（无需安装 LibreOffice）**；如需直接输入 PPTX 自动转整页图，则需本机安装 LibreOffice。
 
 ```bash
 cd desgin-report
-# 1) 提取（PPTX 会先用 LibreOffice 转 PDF 来生成整页图；已有 PDF 可以用 --pdf 指定，省时间）
-python3 tools/extract.py 方案.pptx --project my-project [--pdf 方案.pdf]
+# 1) 提取（推荐直接用 WPS/PowerPoint 导出的 PDF；PPTX 可用 --pdf 传入已导出的 PDF 省时间）
+python tools/extract.py 方案.pdf --project my-project
 # 2) 自动套版式
-python3 tools/classify.py --project my-project        # 已有 config 不会覆盖；要重来加 --force
+python tools/classify.py --project my-project        # 已有 config 不会覆盖；要重来加 --force
 # 3) 版式预览确认（正式构建前必做）
-python3 tools/preview.py --project my-project         # → out/my-project-preview/
-python3 tools/preview.py --project my-project --serve # 本机打开，Save 直接写回 overrides.json
-# 4) 构建
-python3 tools/build.py --project my-project --lite    # 轻量版（约 9MB），适合免费托管
-python3 tools/build.py --project my-project --out out/my-project-hd   # 高清版（图片多出一档大图）
-# 5) 检查截图（需本机装好 playwright + Chrome）
-python3 tools/shoot.py out/my-project
+python tools/preview.py --project my-project --serve # 本机打开，Save 直接写回 overrides.json
+# 4) 构建（四套主题：wabi / zen / mono / french）
+python tools/build.py --project my-project --lite --theme wabi
+# 5) 本机预览（避免直接双击 file:// 触发字体限制）
+python -m http.server -d out/my-project 8080
+# 6) 验收截图（自动检测本机 Chrome/Edge 或 Playwright 内置浏览器）
+python tools/shoot.py out/my-project
 ```
 
 ## 版式（template）

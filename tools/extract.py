@@ -187,6 +187,12 @@ def ensure_pdf(src, workdir, given):
         return given
     if src.lower().endswith('.pdf'):
         return src
+    if not shutil.which('soffice'):
+        raise SystemExit(
+            '错误：当前电脑未安装 LibreOffice（soffice），无法直接把 PPTX 转成整页预览图。\n'
+            '最简单的办法：在 WPS / PowerPoint 里点「文件 → 导出为 PDF」（或「另存为 PDF」），\n'
+            '然后直接把 PDF 文件交给脚本（或在命令后加 --pdf 方案.pdf）。'
+        )
     print('  用 LibreOffice 把 PPTX 转成 PDF（大文件需要几分钟）…')
     subprocess.run(['soffice', '--headless', '--convert-to', 'pdf', '--outdir', workdir, src], check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1800)
@@ -225,7 +231,7 @@ def main():
     for s in slides:
         s['render'] = f'p{s["index"]:02d}.jpg' if s['index'] <= n else None
     json.dump(dict(source=os.path.abspath(a.source), project=a.project, ratio=ratio, slides=slides),
-              open(os.path.join(work, 'raw.json'), 'w'), ensure_ascii=False, indent=1)
+              open(os.path.join(work, 'raw.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(f'完成：{len(slides)} 页 → {work}/raw.json')
 
 

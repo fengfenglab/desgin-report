@@ -5,6 +5,8 @@
 满版背景（封面 cover / 章节 section / 结尾 about 页的背景图）按设计允许裁切，单独列出不算错。
 退出码：有裁切 = 1。截图存 shots/nocrop-<设备>-pNN.png。"""
 import os, sys, argparse, http.server, functools, threading
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _compat import launch_chromium
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.47(0x18002f2f) NetType/WIFI Language/zh_CN'
@@ -47,7 +49,7 @@ def main():
     with sync_playwright() as p:
         for name, eng, ua, w, h in DEVICES:
             if a.only and a.only not in name: continue
-            b = (p.webkit.launch() if eng == 'webkit' else p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']))
+            b = (p.webkit.launch() if eng == 'webkit' else launch_chromium(p))
             ctx = b.new_context(viewport=dict(width=w, height=h), device_scale_factor=3, is_mobile=True, has_touch=True, user_agent=ua)
             pg = ctx.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)))

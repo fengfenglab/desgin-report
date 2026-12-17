@@ -2,6 +2,8 @@
 """用 Playwright + 本机 Chrome 检查网页：手机 390x844 与桌面 1280x800 截图，并报告控制台错误/空白页。
 用法: <venv>/bin/python tools/shoot.py out/my-project [--pages 1,3,5] [--url http://...]"""
 import argparse, os, sys, http.server, threading, functools
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _compat import launch_chromium
 from playwright.sync_api import sync_playwright
 ap = argparse.ArgumentParser(); ap.add_argument('site'); ap.add_argument('--pages', default='1,2,3,4,5,10,11,16,32,36,37')
 ap.add_argument('--url'); ap.add_argument('--shots', default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'shots'))
@@ -16,7 +18,7 @@ if not url:
     url = f'http://127.0.0.1:{srv.server_port}/'
 errs = []
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
+    b = launch_chromium(p)
     for name, vp, mobile in (('mobile', dict(width=390, height=844), True), ('desktop', dict(width=1280, height=800), False)):
         ctx = b.new_context(viewport=vp, device_scale_factor=2 if mobile else 1, is_mobile=mobile, has_touch=mobile,
                             user_agent=('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.50' if mobile else None))
